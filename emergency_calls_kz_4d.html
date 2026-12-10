@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Everyday English 4d — Emergency Calls (Kazakhstan)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef9c3 100%);
+            min-height: 100vh;
+        }
+        .font-display {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* Анимация мигалок скорой помощи */
+        @keyframes sirenBlue {
+            0%, 100% { fill: #2563eb; filter: drop-shadow(0 0 8px #3b82f6); }
+            50% { fill: #93c5fd; filter: none; }
+        }
+        @keyframes sirenRed {
+            0%, 100% { fill: #93c5fd; filter: none; }
+            50% { fill: #ef4444; filter: drop-shadow(0 0 8px #f87171); }
+        }
+        .siren-light-1 {
+            animation: sirenBlue 0.6s infinite;
+        }
+        .siren-light-2 {
+            animation: sirenRed 0.6s infinite;
+        }
+
+        /* Вращение колёс */
+        @keyframes spinWheel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .wheel-spinning {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: spinWheel 0.45s linear infinite;
+        }
+
+        /* Плавное движение скорой помощи */
+        #ambulance-group {
+            transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Пульсация кнопки вызова */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .call-pulse {
+            animation: pulseRing 1.8s infinite;
+        }
+
+        /* Появление сообщений в чате */
+        @keyframes msgPop {
+            0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-bubble {
+            animation: msgPop 0.35s ease-out forwards;
+        }
+
+        /* Кастомный скроллбар для экрана телефона */
+        .phone-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .phone-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .phone-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- Top bar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-sky-200 shadow-sm sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bg-rose-500 text-white font-display font-black px-3 py-1 rounded-full text-sm tracking-wide shadow-sm">
+                    Everyday English 4d
+                </span>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">
+                        Emergency Calls (Kazakhstan)
+                    </h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">
+                        Interactive trainer for Ex. 2 and 6: a random emergency every time you visit
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="toggle-translate-btn" onclick="toggleTranslations()"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition shadow-sm"
+                    title="Show or hide the Kazakh translation">
+                    <span>🇰🇿 Translation:</span>
+                    <span id="translate-status" class="font-bold text-emerald-700">ON</span>
+                </button>
+
+                <button id="toggle-sound-btn" onclick="toggleSound()"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition shadow-sm"
+                    title="Turn sound effects on or off">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden sm:inline">Sound</span>
+                </button>
+
+                <button onclick="resetGame()"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition shadow-sm">
+                    ↻ New emergency
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 flex-grow flex flex-col gap-5">
+
+        <!-- Mission progress -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-md border border-sky-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div id="step-badge" class="w-10 h-10 rounded-xl bg-rose-500 text-white font-display font-black flex items-center justify-center text-lg shrink-0 shadow">
+                    1
+                </div>
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-rose-500" id="stage-label">Stage 1 of 3 — Dial the number</div>
+                    <div class="text-sm sm:text-base font-bold text-slate-800" id="mission-instruction"></div>
+                    <div class="translation-line text-xs text-slate-500" id="mission-kk"></div>
+                </div>
+            </div>
+
+            <div class="w-full sm:w-64 flex flex-col gap-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-500">
+                    <span id="progress-label">🚑 On its way</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                    <div id="ambulance-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-lime-500 to-emerald-500 rounded-full transition-all duration-700" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- LEFT: city scene -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                <div class="bg-white rounded-3xl shadow-lg border-2 border-sky-200 overflow-hidden relative flex flex-col">
+                    <div class="bg-amber-50 border-b border-amber-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-amber-900" id="numbers-tip"></span>
+                        <span class="text-slate-600">📍 Address on the sign: <strong class="text-slate-900" id="address-chip"></strong></span>
+                    </div>
+
+                    <div class="w-full bg-gradient-to-b from-sky-300 via-sky-200 to-sky-100 relative overflow-hidden">
+                        <svg id="city-scene" viewBox="0 0 800 410" class="w-full h-auto block select-none"></svg>
+                    </div>
+
+                    <!-- Service cheat-sheet -->
+                    <div id="services-card" class="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+                </div>
+
+                <div id="feedback-box" class="hidden rounded-2xl p-4 border-2 shadow-sm transition-all">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-2xl">💡</span>
+                        <div>
+                            <h3 id="feedback-title" class="font-bold text-sm sm:text-base">Hint</h3>
+                            <p id="feedback-text" class="text-xs sm:text-sm mt-0.5 leading-relaxed"></p>
+                            <p id="feedback-kk" class="translation-line text-xs sm:text-sm mt-1 leading-relaxed opacity-75"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: smartphone -->
+            <div class="lg:col-span-5 flex flex-col">
+                <div class="bg-slate-900 rounded-[2.2rem] p-3 shadow-2xl border-4 border-slate-800 flex-grow flex flex-col max-w-md w-full mx-auto">
+                    <div class="flex items-center justify-between px-5 pt-1 pb-2 text-white text-xs font-semibold">
+                        <span>KZ Emergency Net</span>
+                        <div class="w-16 h-4 bg-black rounded-full"></div>
+                        <span>📶 5G 🔋</span>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-[1.6rem] flex-grow flex flex-col overflow-hidden border border-slate-700">
+
+                        <!-- SCREEN 1: DIALER -->
+                        <div id="screen-dialer" class="p-4 sm:p-5 flex-grow flex flex-col justify-between">
+                            <div class="text-center mt-1">
+                                <span class="inline-block bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1 rounded-full">
+                                    Emergency call • Kazakhstan
+                                </span>
+                                <h2 class="font-display font-extrabold text-lg text-slate-800 mt-2">
+                                    Dial <span class="text-rose-600" id="dial-target"></span>
+                                </h2>
+                                <p class="text-xs text-slate-500">Press the digits, then the green call button</p>
+                                <p class="translation-line text-xs text-slate-400">Сандарды басып, жасыл қоңырау түймесін басыңыз</p>
+                            </div>
+
+                            <div class="my-3 bg-white border-2 border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-inner">
+                                <div class="w-8"></div>
+                                <div id="dialed-display" class="font-display font-black text-3xl tracking-widest text-slate-900 min-h-[36px]"></div>
+                                <button onclick="backspaceDial()" title="Delete a digit"
+                                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition active:scale-95">
+                                    ⌫
+                                </button>
+                            </div>
+
+                            <div id="keypad" class="grid grid-cols-3 gap-2.5 max-w-[260px] w-full mx-auto"></div>
+
+                            <div class="mt-4 flex justify-center">
+                                <button id="call-btn" onclick="startEmergencyCall()"
+                                    class="call-pulse w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-lg transition">
+                                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SCREEN 2: DIALOGUE -->
+                        <div id="screen-dialogue" class="hidden flex-grow flex flex-col justify-between h-full">
+                            <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between shadow">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-ping"></span>
+                                    <div>
+                                        <div class="font-bold text-sm leading-tight" id="caller-header-title">Emergency</div>
+                                        <div class="text-[11px] text-emerald-200" id="call-timer">00:01 • On the line</div>
+                                    </div>
+                                </div>
+                                <span class="bg-emerald-800/80 px-2.5 py-1 rounded-lg text-xs font-bold" id="dialogue-step-counter">
+                                    Question 1/5
+                                </span>
+                            </div>
+
+                            <div id="chat-messages" class="phone-scroll p-3.5 space-y-3 overflow-y-auto max-h-[250px] sm:max-h-[280px] flex-grow bg-slate-100"></div>
+
+                            <div class="p-3 bg-white border-t border-slate-200">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                    Choose your answer in English:
+                                </div>
+                                <div id="dialogue-options" class="space-y-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- SCREEN 3: SUMMARY -->
+                        <div id="screen-summary" class="hidden p-4 sm:p-5 flex-grow flex flex-col justify-between bg-gradient-to-b from-emerald-50 to-white overflow-y-auto">
+                            <div>
+                                <div class="text-center">
+                                    <div id="summary-emoji" class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500 text-white text-2xl shadow-md mb-2">
+                                        🚑
+                                    </div>
+                                    <h2 class="font-display font-black text-xl text-slate-900" id="summary-title"></h2>
+                                    <div class="translation-line text-xs text-slate-500" id="summary-title-kk"></div>
+                                    <p class="text-xs text-slate-600 mt-1">
+                                        Great job! You made the emergency call in English (Exercise 6).
+                                    </p>
+                                    <p class="translation-line text-xs text-slate-500">
+                                        Тамаша! Сіз шұғыл қоңырауды ағылшын тілінде дұрыс шалдыңыз (6-жаттығу).
+                                    </p>
+                                </div>
+
+                                <div class="mt-3 bg-white rounded-2xl p-3 border border-emerald-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-extrabold text-emerald-800 uppercase">
+                                            📝 Full dialogue (model for Ex. 6)
+                                        </span>
+                                        <button onclick="copyDialogueText()" id="copy-btn"
+                                            class="text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 px-2.5 py-1 rounded-lg transition">
+                                            📋 Copy
+                                        </button>
+                                    </div>
+                                    <div id="summary-transcript" class="text-xs space-y-1.5 text-slate-700 max-h-[210px] overflow-y-auto pr-1 phone-scroll"></div>
+                                </div>
+                            </div>
+
+                            <button onclick="resetGame()"
+                                class="mt-4 w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-display font-extrabold text-sm shadow-md transition">
+                                🔄 Play again — new emergency
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. STATE
+        // ==========================================
+        let showTranslations = true;
+        let soundEnabled = true;
+        let dialedNumber = "";
+        let currentStep = 0;
+        let callSeconds = 0;
+        let timerInterval = null;
+        let completedTranscript = [];
+        let sc = null;          // current scenario
+        let lastScenarioId = null;
+
+        // ==========================================
+        // 2. DATA HELPERS
+        // ==========================================
+        const Q = (en, kk) => ({ en, kk });
+        const OK = (en, kk) => ({ en, kk, correct: true });
+        const NO = (en, kk, hEn, hKk) => ({ en, kk, correct: false, hint: { en: hEn, kk: hKk } });
+        const POS = [90, 175, 260, 345, 430];
+        const PROG = [20, 40, 60, 80, 100];
+
+        const SERVICES = [
+            { id: "fire",   number: "101", emoji: "🚒", en: "Fire service",   kk: "Өрт сөндіру қызметі" },
+            { id: "police", number: "102", emoji: "🚓", en: "Police",         kk: "Полиция" },
+            { id: "amb",    number: "103", emoji: "🚑", en: "Ambulance",      kk: "Жедел жәрдем" },
+            { id: "gas",    number: "104", emoji: "🔥", en: "Gas emergency",  kk: "Газ қызметі" }
+        ];
+
+        // ---- Shared drawing helpers (SVG strings) ----
+        function houseSvg() {
+            return `
+                <rect x="95" y="20" width="115" height="64" fill="#fcd9b6" stroke="#92400e" stroke-width="2" />
+                <polygon points="87,20 152,-6 217,20" fill="#7f1d1d" />
+                <rect x="142" y="48" width="22" height="36" rx="2" fill="#78350f" />
+                <rect x="104" y="32" width="28" height="22" rx="2" fill="#1f2937" />
+                <rect x="176" y="32" width="28" height="22" rx="2" fill="#1f2937" />`;
+        }
+
+        const INCIDENTS = {
+            amb: () => `
+                <!-- Bus stop -->
+                <rect x="95" y="6" width="112" height="6" rx="2" fill="#475569" />
+                <rect x="98" y="12" width="4" height="64" fill="#64748b" />
+                <rect x="200" y="12" width="4" height="64" fill="#64748b" />
+                <rect x="102" y="12" width="98" height="46" fill="#bae6fd" opacity="0.55" />
+                <rect x="112" y="58" width="76" height="5" rx="2" fill="#92400e" />
+                <rect x="116" y="63" width="4" height="12" fill="#92400e" />
+                <rect x="180" y="63" width="4" height="12" fill="#92400e" />
+                <!-- Woman who fainted -->
+                <rect x="162" y="75" width="26" height="8" rx="4" fill="#fed7aa" />
+                <rect x="120" y="70" width="46" height="15" rx="7" fill="#db2777" />
+                <circle cx="112" cy="77" r="8" fill="#fed7aa" />
+                <path d="M 104 75 C 104 66, 120 66, 120 75 C 116 72, 108 72, 104 75 Z" fill="#6b7280" />
+                <rect x="130" y="62" width="14" height="10" rx="3" fill="#92400e" />`,
+
+            fire: () => `
+                ${houseSvg()}
+                <!-- Flames in windows -->
+                <path d="M 106 54 Q 108 38 115 44 Q 118 32 125 40 Q 131 46 128 54 Z" fill="#f97316" />
+                <path d="M 111 54 Q 113 45 118 48 Q 122 42 125 54 Z" fill="#fde047" />
+                <path d="M 178 54 Q 180 38 187 44 Q 190 32 197 40 Q 203 46 200 54 Z" fill="#f97316" />
+                <path d="M 183 54 Q 185 45 190 48 Q 194 42 197 54 Z" fill="#fde047" />
+                <!-- Flames on roof -->
+                <path d="M 175 18 Q 178 0 186 8 Q 190 -6 198 6 Q 204 12 200 22 Z" fill="#ef4444" />
+                <path d="M 182 20 Q 185 8 190 12 Q 194 6 197 20 Z" fill="#fde047" />
+                <!-- Smoke -->
+                <g fill="#64748b" opacity="0.55">
+                    <circle cx="190" cy="-14" r="11" />
+                    <circle cx="204" cy="-32" r="15" />
+                    <circle cx="192" cy="-54" r="19" />
+                </g>`,
+
+            police: () => `
+                <!-- Victim (woman) -->
+                <g transform="translate(100,20)">
+                    <rect x="3" y="56" width="6" height="20" rx="3" fill="#fed7aa" />
+                    <rect x="14" y="56" width="6" height="20" rx="3" fill="#fed7aa" />
+                    <path d="M 2 30 L 22 30 L 27 60 L -3 60 Z" fill="#a855f7" />
+                    <circle cx="12" cy="20" r="9" fill="#fed7aa" />
+                    <path d="M 3 18 C 3 6, 21 6, 21 18 C 18 13, 8 13, 3 18 Z" fill="#451a03" />
+                    <path d="M 24 34 L 38 22" stroke="#fed7aa" stroke-width="5" stroke-linecap="round" fill="none" />
+                </g>
+                <!-- Thief running with a bag -->
+                <g transform="translate(160,24)">
+                    <line x1="-16" y1="30" x2="2" y2="30" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+                    <line x1="-10" y1="40" x2="4" y2="40" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+                    <path d="M 14 50 L 4 76" stroke="#111827" stroke-width="7" stroke-linecap="round" fill="none" />
+                    <path d="M 18 50 L 32 72" stroke="#111827" stroke-width="7" stroke-linecap="round" fill="none" />
+                    <rect x="6" y="22" width="20" height="30" rx="7" fill="#1f2937" />
+                    <circle cx="16" cy="14" r="9" fill="#fed7aa" />
+                    <rect x="7" y="11" width="18" height="6" fill="#111827" />
+                    <path d="M 7 12 A 9 9 0 0 1 25 12 Z" fill="#6b7280" />
+                    <path d="M 24 30 L 38 38" stroke="#1f2937" stroke-width="6" stroke-linecap="round" fill="none" />
+                    <rect x="36" y="36" width="16" height="14" rx="3" fill="#92400e" />
+                </g>`,
+
+            gas: () => `
+                ${houseSvg()}
+                <!-- Gas pipe and meter -->
+                <rect x="95" y="68" width="115" height="5" fill="#eab308" />
+                <rect x="118" y="46" width="24" height="22" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+                <circle cx="130" cy="56" r="6" fill="#ffffff" stroke="#475569" stroke-width="1.5" />
+                <line x1="130" y1="56" x2="133" y2="53" stroke="#dc2626" stroke-width="1.5" />
+                <!-- Gas cloud -->
+                <g fill="#a3e635" opacity="0.5">
+                    <circle cx="170" cy="62" r="16" />
+                    <circle cx="188" cy="48" r="18" />
+                    <circle cx="206" cy="62" r="15" />
+                    <circle cx="190" cy="74" r="14" />
+                </g>
+                <text x="190" y="14" font-size="20" text-anchor="middle">☁️</text>`
+        };
+
+        // ==========================================
+        // 3. SCENARIOS (random emergency every visit)
+        // ==========================================
+        const SCENARIOS = [
+
+            // ---------- AMBULANCE 103 ----------
+            {
+                id: "amb", number: "103", emoji: "🚑",
+                stationLabel: "AMBULANCE STATION", stationColor: "#0284c7",
+                nameEn: "Ambulance Service", vehicleName: "Ambulance",
+                dispatcher: "Ambulance dispatcher",
+                mission: Q("A woman has fainted at a bus stop! Dial the ambulance number: 103.",
+                           "Аялдамада бір әйел есінен танып қалды! Жедел жәрдем нөмірін теріңіз: 103."),
+                arrival: Q("The ambulance has arrived!", "Жедел жәрдем келді!"),
+                address: "25, Abay Street, Oral",
+                sign: ["25, ABAY STREET", "next to the bus stop, Oral"],
+                bubble: { pos: [125, 92], text: "Help! 😨", ok: "Thank you! 💚" },
+                vehicle: { body: "#f8fafc", stroke: "#94a3b8", stripe: "#16a34a", label: "AMBULANCE", labelColor: "#15803d", emoji: "🚑", ladder: false },
+                responder: { suit: "#10b981", pants: "#064e3b", hat: "#047857", item: "#ffffff", itemStroke: "#16a34a" },
+                steps: [
+                    { q: Q("Ambulance service. What's the emergency?", "Жедел жәрдем қызметі. Не болды?"),
+                      options: [
+                        OK("An elderly woman has fainted at a bus stop.", "Аялдамада егде жастағы әйел есінен танып қалды."),
+                        NO("My car won't start.", "Көлігім оталмай тұр.",
+                           "That isn't a medical emergency. Someone is ill, so tell the ambulance service about the woman.",
+                           "Бұл медициналық шұғыл жағдай емес. Біреудің денсаулығы нашарлап тұр, сондықтан әйел туралы жедел жәрдемге айтыңыз."),
+                        NO("There's a fire in my flat.", "Пәтерімде өрт шықты.",
+                           "Fires are reported to the fire service (101). Here, someone needs medical help.",
+                           "Өрт туралы өрт сөндіру қызметіне (101) хабарлайды. Мұнда біреуге медициналық көмек керек.")
+                      ] },
+                    { q: Q("Is she breathing? Is she awake?", "Ол дем алып жатыр ма? Есі бар ма?"),
+                      options: [
+                        OK("She's breathing, but she isn't answering me.", "Ол дем алып жатыр, бірақ маған жауап бермейді."),
+                        NO("I'm fine, thank you.", "Менің жағдайым жақсы, рахмет.",
+                           "The dispatcher is asking about the woman, not about you.",
+                           "Диспетчер сізден емес, әйелден сұрап тұр."),
+                        NO("It's a very sunny day.", "Бүгін күн өте ашық.",
+                           "Answer the question: is she breathing and is she awake?",
+                           "Сұраққа жауап беріңіз: ол дем алып жатыр ма, есі бар ма?")
+                      ] },
+                    { q: Q("What's the address, please?", "Мекенжайды айтыңызшы."),
+                      options: [
+                        OK("25, Abay Street, next to the bus stop, Oral.", "Орал қаласы, Абай көшесі, 25, аялдаманың жанында."),
+                        NO("I don't know, somewhere in Almaty.", "Білмеймін, Алматыда бір жерде.",
+                           "Look at the street sign in the picture. It shows the exact address: 25, Abay Street, Oral.",
+                           "Суреттегі көше тақтайшасына қараңыз. Онда нақты мекенжай жазылған: Орал, Абай көшесі, 25."),
+                        NO("It's near the river.", "Өзеннің жанында.",
+                           "'Near the river' is not exact enough. Read the address from the sign.",
+                           "«Өзеннің жанында» деген жеткіліксіз. Мекенжайды тақтайшадан оқыңыз.")
+                      ] },
+                    { q: Q("What number are you calling from?", "Қай нөмірден қоңырау шалып тұрсыз?"),
+                      options: [
+                        OK("+7 701 234 56 78.", "Менің нөмірім: +7 701 234 56 78."),
+                        NO("My name is Aigerim.", "Менің атым Айгерім.",
+                           "The question is about your phone number, not your name.",
+                           "Сұрақ телефон нөміріңіз туралы, атыңыз туралы емес."),
+                        NO("Yes, I have a mobile phone.", "Иә, менде ұялы телефон бар.",
+                           "Say the actual number so the dispatcher can call you back.",
+                           "Диспетчер сізге қайта қоңырау шала алуы үшін нақты нөмірді айтыңыз.")
+                      ] },
+                    { q: Q("An ambulance is on its way. Please stay with her until the paramedics arrive.",
+                           "Жедел жәрдем жолда. Фельдшерлер келгенше оның қасында болыңыз."),
+                      options: [
+                        OK("OK! Thank you, I'll stay with her.", "Жақсы! Рахмет, мен оның қасында боламын."),
+                        NO("No, I'm going home now. Goodbye!", "Жоқ, мен қазір үйге кетемін. Сау болыңыз!",
+                           "Never leave an ill person alone. Tell the dispatcher you will stay.",
+                           "Науқасты ешқашан жалғыз тастамаңыз. Диспетчерге қасында боламын деп айтыңыз."),
+                        NO("Which service do you need?", "Сізге қай қызмет керек?",
+                           "That is a question an operator asks. Now say thank you and that you'll stay.",
+                           "Мұны оператор сұрайды. Енді алғыс айтып, қасында боласыз деңіз.")
+                      ] }
+                ]
+            },
+
+            // ---------- FIRE 101 ----------
+            {
+                id: "fire", number: "101", emoji: "🚒",
+                stationLabel: "FIRE STATION", stationColor: "#dc2626",
+                nameEn: "Fire Service", vehicleName: "Fire engine",
+                dispatcher: "Fire service dispatcher",
+                mission: Q("A house is on fire! Dial the fire service number: 101.",
+                           "Үй өртеніп жатыр! Өрт сөндіру қызметінің нөмірін теріңіз: 101."),
+                arrival: Q("The fire engine has arrived!", "Өрт сөндіру машинасы келді!"),
+                address: "14, Satpayev Street, Oral",
+                sign: ["14, SATPAYEV STREET", "Oral, West Kazakhstan"],
+                bubble: { pos: [140, 90], text: "Fire! 🔥", ok: "Thank you! 💚" },
+                vehicle: { body: "#dc2626", stroke: "#991b1b", stripe: "#fde047", label: "FIRE", labelColor: "#b91c1c", emoji: "🚒", ladder: true },
+                responder: { suit: "#ea580c", pants: "#431407", hat: "#facc15", item: "#ef4444", itemStroke: "#ffffff" },
+                steps: [
+                    { q: Q("Fire service. What's on fire?", "Өрт сөндіру қызметі. Не жанып жатыр?"),
+                      options: [
+                        OK("A house is on fire. There's a lot of smoke.", "Үй жанып жатыр. Түтін өте көп."),
+                        NO("Someone has hurt his leg.", "Біреу аяғын жарақаттады.",
+                           "Injuries are handled by the ambulance (103). The fire service needs to hear about the fire.",
+                           "Жарақат бойынша жедел жәрдемге (103) хабарласады. Өрт сөндірушілерге өрт туралы айту керек."),
+                        NO("Someone has stolen my phone.", "Біреу телефонымды ұрлап кетті.",
+                           "Theft is a matter for the police (102). Here, you need to report the fire.",
+                           "Ұрлық – полицияның ісі (102). Мұнда өрт туралы хабарлау керек.")
+                      ] },
+                    { q: Q("Is anyone inside the building?", "Ғимарат ішінде адам бар ма?"),
+                      options: [
+                        OK("Yes, I think there are people on the second floor!", "Иә, екінші қабатта адамдар бар сияқты!"),
+                        NO("The house has a red door.", "Үйдің есігі қызыл.",
+                           "The colour of the door doesn't help. They need to know if people are inside.",
+                           "Есіктің түсі көмектеспейді. Ішінде адам бар-жоғын білу керек."),
+                        NO("I'm not hungry.", "Мен аш емеспін.",
+                           "Answer the question about people inside the building.",
+                           "Ғимарат ішіндегі адамдар туралы сұраққа жауап беріңіз.")
+                      ] },
+                    { q: Q("What's the address of the fire?", "Өрт болып жатқан жердің мекенжайы қандай?"),
+                      options: [
+                        OK("14, Satpayev Street, Oral.", "Орал қаласы, Сәтбаев көшесі, 14."),
+                        NO("I don't remember the street.", "Көшенің атын есімде жоқ.",
+                           "Look at the sign next to you: 14, Satpayev Street, Oral.",
+                           "Жаныңыздағы тақтайшаға қараңыз: Орал, Сәтбаев көшесі, 14."),
+                        NO("It's in the forest.", "Бұл орманда.",
+                           "The sign shows a city street address. Read it out.",
+                           "Тақтайшада қала көшесінің мекенжайы жазылған. Соны оқыңыз.")
+                      ] },
+                    { q: Q("What's your name and phone number?", "Атыңыз бен телефон нөміріңіз қандай?"),
+                      options: [
+                        OK("My name is Daulet. My number is +7 777 123 45 67.", "Менің атым Дәулет. Нөмірім: +7 777 123 45 67."),
+                        NO("I'm a student at the university.", "Мен университетте оқитын студентпін.",
+                           "Give your name and phone number, not your job or school.",
+                           "Жұмысыңызды немесе оқуыңызды емес, атыңыз бен телефон нөміріңізді айтыңыз."),
+                        NO("Call me back later. I'm busy.", "Кейін қоңырау шалыңыз. Мен бос емеспін.",
+                           "Never say that in an emergency. Give your details quickly.",
+                           "Шұғыл жағдайда олай айтуға болмайды. Деректеріңізді тез айтыңыз.")
+                      ] },
+                    { q: Q("Fire engines are on the way. Stay away from the building and wait for the firefighters.",
+                           "Өрт сөндіру машиналары жолда. Ғимараттан аулақ тұрып, өрт сөндірушілерді күтіңіз."),
+                      options: [
+                        OK("OK, I'll stay back and wait. Thank you!", "Жақсы, мен аулақ тұрып күтемін. Рахмет!"),
+                        NO("I'll go inside and look for water.", "Мен ішке кіріп, су іздеймін.",
+                           "Very dangerous! Never go into a burning building.",
+                           "Өте қауіпті! Жанып жатқан ғимаратқа ешқашан кірмеңіз."),
+                        NO("Which service do you need?", "Сізге қай қызмет керек?",
+                           "That is a question an operator asks. Now say thank you and that you'll wait.",
+                           "Мұны оператор сұрайды. Енді алғыс айтып, күтетініңізді айтыңыз.")
+                      ] }
+                ]
+            },
+
+            // ---------- POLICE 102 ----------
+            {
+                id: "police", number: "102", emoji: "🚓",
+                stationLabel: "POLICE STATION", stationColor: "#1d4ed8",
+                nameEn: "Police", vehicleName: "Police car",
+                dispatcher: "Police dispatcher",
+                mission: Q("A thief has snatched a woman's bag! Dial the police number: 102.",
+                           "Ұры әйелдің сөмкесін тартып алды! Полиция нөмірін теріңіз: 102."),
+                arrival: Q("The police have arrived!", "Полиция келді!"),
+                address: "7, Dostyk Avenue, Oral",
+                sign: ["7, DOSTYK AVENUE", "opposite the bank, Oral"],
+                bubble: { pos: [92, -4], text: "Stop, thief! 😡", ok: "Thank you! 💚" },
+                vehicle: { body: "#f8fafc", stroke: "#94a3b8", stripe: "#1d4ed8", label: "POLICE", labelColor: "#1d4ed8", emoji: "🚓", ladder: false },
+                responder: { suit: "#1e3a8a", pants: "#0f172a", hat: "#172554", item: "#ffffff", itemStroke: "#1d4ed8" },
+                steps: [
+                    { q: Q("Police. What's the problem?", "Полиция. Не болды?"),
+                      options: [
+                        OK("A man has stolen a woman's bag. He's running away!", "Бір ер адам әйелдің сөмкесін ұрлады. Ол қашып барады!"),
+                        NO("A woman has fainted at a bus stop.", "Аялдамада бір әйел есінен танып қалды.",
+                           "Medical problems go to the ambulance (103). This is a crime, so you need the police.",
+                           "Медициналық мәселелер бойынша жедел жәрдемге (103) хабарласады. Бұл қылмыс, сондықтан полиция керек."),
+                        NO("There's smoke coming from a house.", "Үйден түтін шығып жатыр.",
+                           "Smoke means fire: call 101. Here, a crime has happened.",
+                           "Түтін – өрт: 101 нөміріне қоңырау шалыңыз. Мұнда қылмыс болды.")
+                      ] },
+                    { q: Q("What does he look like?", "Ол қандай болып көрінеді?"),
+                      options: [
+                        OK("He's tall. He's wearing a black jacket and a grey cap.", "Ол ұзын бойлы. Үстінде қара күрте мен сұр кепка бар."),
+                        NO("I don't have a car.", "Менің көлігім жоқ.",
+                           "The operator wants a description of the thief.",
+                           "Оператор ұрының сыртқы келбетін білгісі келеді."),
+                        NO("He's my best friend.", "Ол менің ең жақын досым.",
+                           "He's a thief! Describe his clothes, height and hair.",
+                           "Ол – ұры! Оның киімін, бойын және шашын сипаттаңыз.")
+                      ] },
+                    { q: Q("Which way is he running?", "Ол қай жаққа қарай жүгіріп барады?"),
+                      options: [
+                        OK("Towards the market, along Dostyk Avenue.", "Базарға қарай, Достық даңғылымен."),
+                        NO("I'm going to the market too.", "Мен де базарға барамын.",
+                           "Say where the thief is going, not where you are going.",
+                           "Өзіңіздің емес, ұрының қайда бара жатқанын айтыңыз."),
+                        NO("He's running very slowly.", "Ол өте баяу жүгіріп барады.",
+                           "Give a direction: which street, or which place?",
+                           "Бағытын айтыңыз: қай көшемен немесе қай жерге қарай?")
+                      ] },
+                    { q: Q("Where are you now? What's the address?", "Қазір қайдасыз? Мекенжайыңыз қандай?"),
+                      options: [
+                        OK("7, Dostyk Avenue, opposite the bank, Oral.", "Орал қаласы, Достық даңғылы, 7, банктің қарсысында."),
+                        NO("I'm in another city.", "Мен басқа қаладамын.",
+                           "Look at the sign: 7, Dostyk Avenue, Oral.",
+                           "Тақтайшаға қараңыз: Орал, Достық даңғылы, 7."),
+                        NO("I don't know where I am.", "Қайда екенімді білмеймін.",
+                           "The address is on the sign in the picture.",
+                           "Мекенжай суреттегі тақтайшада жазылған.")
+                      ] },
+                    { q: Q("A police car is on its way. Please stay where you are. What's your name?",
+                           "Полиция көлігі жолда. Тұрған жеріңізде күтіңіз. Атыңыз кім?"),
+                      options: [
+                        OK("My name is Aigerim. I'll wait here. Thank you!", "Менің атым Айгерім. Мен осы жерде күтемін. Рахмет!"),
+                        NO("No, I'm leaving now.", "Жоқ, мен қазір кетемін.",
+                           "Stay and wait for the police. They will need to hear what you saw.",
+                           "Полицияны күтіп тұрыңыз. Оларға сіздің көргеніңіз туралы білу қажет."),
+                        NO("Which service do you need?", "Сізге қай қызмет керек?",
+                           "That is a question an operator asks. Now give your name and say you'll wait.",
+                           "Мұны оператор сұрайды. Енді атыңызды айтып, күтетініңізді айтыңыз.")
+                      ] }
+                ]
+            },
+
+            // ---------- GAS 104 ----------
+            {
+                id: "gas", number: "104", emoji: "🔥",
+                stationLabel: "GAS SERVICE", stationColor: "#ca8a04",
+                nameEn: "Gas Emergency Service", vehicleName: "Gas team",
+                dispatcher: "Gas emergency dispatcher",
+                mission: Q("You can smell gas near a house! Dial the gas emergency number: 104.",
+                           "Үйдің жанында газ иісі сезіліп тұр! Газ апаттық қызметінің нөмірін теріңіз: 104."),
+                arrival: Q("The gas emergency team has arrived!", "Газ апаттық бригадасы келді!"),
+                address: "9, Zhubanov Street, Oral",
+                sign: ["9, ZHUBANOV STREET", "Oral, West Kazakhstan"],
+                bubble: { pos: [140, 90], text: "Gas! 😷", ok: "Thank you! 💚" },
+                vehicle: { body: "#facc15", stroke: "#ca8a04", stripe: "#dc2626", label: "GAS", labelColor: "#b91c1c", emoji: "🔥", ladder: false },
+                responder: { suit: "#f97316", pants: "#1e293b", hat: "#f8fafc", item: "#f97316", itemStroke: "#ffffff" },
+                steps: [
+                    { q: Q("Gas emergency service. What's the problem?", "Газ апаттық қызметі. Не болды?"),
+                      options: [
+                        OK("I can smell gas near our house. A pipe is leaking.", "Үйіміздің жанында газ иісі шығып тұр. Құбыр ағып жатыр."),
+                        NO("My tap is leaking water.", "Шүмегімнен су ағып жатыр.",
+                           "A water leak is a job for a plumber. A gas smell is an emergency for the gas service.",
+                           "Су ағуы – сантехниктің ісі. Газ иісі – газ қызметіне шұғыл жағдай."),
+                        NO("Someone is shouting loudly.", "Біреу қатты айқайлап жатыр.",
+                           "Noise isn't a gas problem. Report the gas leak.",
+                           "Шу газға қатысты мәселе емес. Газ ағып жатқанын хабарлаңыз.")
+                      ] },
+                    { q: Q("Is the smell strong? Can you hear a hissing sound?", "Иіс күшті ме? Ысылдаған дыбыс естіліп тұр ма?"),
+                      options: [
+                        OK("Yes, the smell is very strong, and I can hear a hissing noise.", "Иә, иіс өте күшті, ысылдаған дыбыс та естіліп тұр."),
+                        NO("No, I can smell flowers.", "Жоқ, мен гүл иісін сезіп тұрмын.",
+                           "That doesn't match the situation. There is a gas leak, so describe the smell and the noise.",
+                           "Бұл жағдайға сәйкес келмейді: газ ағып жатыр, сондықтан иісі мен дыбысын сипаттаңыз."),
+                        NO("I'm cooking lunch.", "Мен түскі ас әзірлеп жатырмын.",
+                           "Answer the question about the smell and the sound.",
+                           "Иіс пен дыбыс туралы сұраққа жауап беріңіз.")
+                      ] },
+                    { q: Q("Don't use matches or lighters. What's the address?", "Сіріңке мен тұтатқышты пайдаланбаңыз. Мекенжайыңыз қандай?"),
+                      options: [
+                        OK("9, Zhubanov Street, Oral.", "Орал қаласы, Жұбанов көшесі, 9."),
+                        NO("I'll light a candle to see better.", "Жақсырақ көру үшін шам жағамын.",
+                           "Dangerous! Never use fire near a gas leak.",
+                           "Қауіпті! Газ ағып жатқан жерде ешқашан от жақпаңыз."),
+                        NO("I live in a big city.", "Мен үлкен қалада тұрамын.",
+                           "Give the exact address from the sign: 9, Zhubanov Street, Oral.",
+                           "Тақтайшадағы нақты мекенжайды айтыңыз: Орал, Жұбанов көшесі, 9.")
+                      ] },
+                    { q: Q("What's your name and phone number?", "Атыңыз бен телефон нөміріңіз қандай?"),
+                      options: [
+                        OK("I'm Marat. My number is +7 705 987 65 43.", "Менің атым Марат. Нөмірім: +7 705 987 65 43."),
+                        NO("I'm in a hurry.", "Мен асығып тұрмын.",
+                           "Quickly give your name and number so the team can contact you.",
+                           "Команда сізбен байланыса алуы үшін атыңыз бен нөміріңізді тез айтыңыз."),
+                        NO("It's a secret.", "Бұл – құпия.",
+                           "The dispatcher needs your details in case the call is cut off.",
+                           "Байланыс үзілген жағдайда диспетчерге деректеріңіз керек.")
+                      ] },
+                    { q: Q("A gas emergency team is on the way. Wait outside, away from the building, and don't turn on any lights.",
+                           "Газ апаттық бригадасы жолда. Ғимараттан аулақ, сыртта күтіңіз және жарықты қоспаңыз."),
+                      options: [
+                        OK("OK, I'll wait outside. Thank you!", "Жақсы, мен сыртта күтемін. Рахмет!"),
+                        NO("I'll smoke a cigarette while I wait.", "Күтіп тұрғанда темекі тартамын.",
+                           "Never smoke near a gas leak. It can explode!",
+                           "Газ ағып жатқан жерде ешқашан темекі тартпаңыз — жарылыс болуы мүмкін!"),
+                        NO("Which service do you need?", "Сізге қай қызмет керек?",
+                           "That is a question an operator asks. Now say thank you and that you'll wait outside.",
+                           "Мұны оператор сұрайды. Енді алғыс айтып, сыртта күтетініңізді айтыңыз.")
+                      ] }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 4. SCENE BUILDER
+        // ==========================================
+        function vehicleSvg(sc) {
+            const v = sc.vehicle;
+            const ladder = v.ladder ? `
+                <g stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="24" y1="0" x2="112" y2="0" />
+                    <line x1="24" y1="9" x2="112" y2="9" />
+                </g>
+                <g stroke="#e2e8f0" stroke-width="2">
+                    <line x1="34" y1="0" x2="34" y2="9" /><line x1="50" y1="0" x2="50" y2="9" />
+                    <line x1="66" y1="0" x2="66" y2="9" /><line x1="82" y1="0" x2="82" y2="9" />
+                    <line x1="98" y1="0" x2="98" y2="9" />
+                </g>` : "";
+            const checks = [16, 40, 64, 88, 112, 136].map(x => `<rect x="${x}" y="64" width="12" height="9" />`).join("") +
+                           [28, 52, 76, 100, 124, 148].map(x => `<rect x="${x}" y="73" width="12" height="9" />`).join("");
+            const wheel = (id, x) => `
+                <g id="${id}" transform="translate(${x}, 88)">
+                    <circle cx="0" cy="0" r="15" fill="#1e293b" />
+                    <circle cx="0" cy="0" r="8" fill="#cbd5e1" />
+                    <line x1="-6" y1="0" x2="6" y2="0" stroke="#475569" stroke-width="2" />
+                    <line x1="0" y1="-6" x2="0" y2="6" stroke="#475569" stroke-width="2" />
+                </g>`;
+            return `
+            <g id="ambulance-group" transform="translate(25, 252)">
+                <ellipse cx="95" cy="96" rx="88" ry="8" fill="#0f172a" opacity="0.35" />
+                ${ladder}
+                <rect x="45" y="6" width="16" height="9" rx="4" class="siren-light-1" />
+                <rect x="125" y="6" width="16" height="9" rx="4" class="siren-light-2" />
+                <path d="M 12 22 C 12 16, 17 13, 24 13 L 132 13 C 138 13, 143 17, 146 23 L 166 44 C 173 47, 178 53, 178 61 L 178 82 C 178 86, 174 89, 169 89 L 17 89 C 13 89, 10 86, 10 82 L 10 26 Z"
+                      fill="${v.body}" stroke="${v.stroke}" stroke-width="2" />
+                <rect x="12" y="54" width="164" height="10" fill="${v.stripe}" />
+                <g fill="${v.stripe}">${checks}</g>
+                <path d="M 134 21 L 158 43 L 134 43 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" />
+                <rect x="114" y="21" width="16" height="22" rx="2" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" />
+                <rect x="24" y="21" width="82" height="26" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                <text x="38" y="39" text-anchor="middle" font-size="14">${v.emoji}</text>
+                <text x="76" y="37" text-anchor="middle" fill="${v.labelColor}" font-size="9" font-weight="900" font-family="Inter, sans-serif">${v.label}</text>
+                <rect x="172" y="63" width="6" height="10" rx="2" fill="#fef08a" />
+                ${wheel("wheel-front", 142)}
+                ${wheel("wheel-back", 45)}
+            </g>`;
+        }
+
+        function responderSvg(sc) {
+            const r = sc.responder;
+            return `
+            <g id="paramedic-arrival" transform="translate(612, 241)" opacity="0">
+                <rect x="10" y="54" width="7" height="26" rx="3" fill="${r.pants}" />
+                <rect x="21" y="54" width="7" height="26" rx="3" fill="${r.pants}" />
+                <rect x="7" y="24" width="24" height="33" rx="7" fill="${r.suit}" />
+                <circle cx="19" cy="13" r="9.5" fill="#fed7aa" />
+                <path d="M 9 11 A 10 10 0 0 1 29 11 Z" fill="${r.hat}" />
+                <rect x="28" y="42" width="16" height="13" rx="2" fill="${r.item}" stroke="${r.itemStroke}" stroke-width="2" />
+                <rect x="35" y="45" width="2" height="7" fill="${r.itemStroke}" />
+                <rect x="32.5" y="47.5" width="7" height="2" fill="${r.itemStroke}" />
+            </g>`;
+        }
+
+        function callerSvg(sc) {
+            return `
+            <g id="caller-person" transform="translate(25, 16)">
+                <rect x="12" y="54" width="7" height="26" rx="3" fill="#1e293b" />
+                <rect x="23" y="54" width="7" height="26" rx="3" fill="#1e293b" />
+                <rect x="8" y="24" width="26" height="33" rx="8" fill="#2563eb" />
+                <circle cx="21" cy="13" r="10" fill="#fde68a" />
+                <path d="M 11 12 C 11 3, 31 3, 31 12 C 28 8, 14 8, 11 12 Z" fill="#451a03" />
+                <path d="M 29 30 L 38 20 L 33 13" stroke="#2563eb" stroke-width="6" stroke-linecap="round" fill="none" />
+                <rect x="30" y="7" width="6" height="11" rx="1.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1" />
+                <g id="caller-badge" transform="translate(-14, -24)">
+                    <rect x="0" y="0" width="72" height="22" rx="11" fill="#0f172a" />
+                    <text x="36" y="14" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="800">📞 ${sc.number}...</text>
+                </g>
+            </g>`;
+        }
+
+        function buildScene(sc) {
+            return `
+            <g fill="#ffffff" opacity="0.85">
+                <circle cx="140" cy="65" r="22" /><circle cx="165" cy="60" r="28" /><circle cx="192" cy="67" r="20" />
+                <rect x="140" y="67" width="52" height="20" rx="10" />
+                <circle cx="530" cy="50" r="18" /><circle cx="552" cy="46" r="24" /><circle cx="575" cy="52" r="17" />
+                <rect x="530" y="52" width="45" height="17" rx="8" />
+            </g>
+            <circle cx="710" cy="65" r="32" fill="#fde047" />
+            <circle cx="710" cy="65" r="24" fill="#facc15" />
+
+            <rect x="210" y="150" width="90" height="130" rx="4" fill="#cbd5e1" />
+            <polygon points="205,150 255,115 305,150" fill="#94a3b8" />
+            <rect x="315" y="135" width="110" height="145" rx="4" fill="#e2e8f0" />
+            <polygon points="310,135 370,95 430,135" fill="#94a3b8" />
+            <rect x="440" y="160" width="85" height="120" rx="4" fill="#cbd5e1" />
+
+            <g id="station-building">
+                <rect x="15" y="110" width="175" height="170" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+                <rect x="15" y="110" width="175" height="26" rx="6" fill="${sc.stationColor}" />
+                <text x="102" y="128" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="Inter, sans-serif">${sc.stationLabel}</text>
+                <rect x="82" y="142" width="40" height="40" rx="8" fill="#f1f5f9" />
+                <text x="102" y="171" text-anchor="middle" font-size="26">${sc.emoji}</text>
+                <rect x="32" y="148" width="28" height="24" rx="3" fill="#bae6fd" />
+                <rect x="144" y="148" width="28" height="24" rx="3" fill="#bae6fd" />
+                <rect x="32" y="185" width="28" height="24" rx="3" fill="#bae6fd" />
+                <rect x="144" y="185" width="28" height="24" rx="3" fill="#bae6fd" />
+                <rect x="68" y="195" width="68" height="85" rx="4" fill="#334155" />
+            </g>
+
+            <g id="street-sign" transform="translate(535, 165)">
+                <rect x="92" y="45" width="8" height="70" fill="#475569" />
+                <rect x="0" y="0" width="195" height="52" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+                <rect x="4" y="4" width="187" height="44" rx="5" fill="none" stroke="#dc2626" stroke-width="1.5" />
+                <text x="97" y="21" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800" font-family="Inter, sans-serif">${sc.sign[0]}</text>
+                <text x="97" y="38" text-anchor="middle" fill="#475569" font-size="10" font-weight="700" font-family="Inter, sans-serif">${sc.sign[1]}</text>
+            </g>
+
+            <rect x="0" y="275" width="800" height="25" fill="#86efac" />
+            <rect x="0" y="295" width="800" height="14" fill="#cbd5e1" />
+            <rect x="0" y="309" width="800" height="86" fill="#334155" />
+            <line x1="20" y1="352" x2="780" y2="352" stroke="#f8fafc" stroke-width="4" stroke-dasharray="28 22" />
+            <rect x="0" y="395" width="800" height="15" fill="#94a3b8" />
+
+            <g id="accident-scene" transform="translate(565, 225)">
+                ${INCIDENTS[sc.id]()}
+                <g id="help-bubble" transform="translate(${sc.bubble.pos[0]}, ${sc.bubble.pos[1]})"></g>
+                ${callerSvg(sc)}
+            </g>
+
+            ${vehicleSvg(sc)}
+            ${responderSvg(sc)}`;
+        }
+
+        function setBubble(text, ok) {
+            const g = document.getElementById('help-bubble');
+            if (!g) return;
+            const w = Math.max(54, Math.round(text.length * 6.4 + 18));
+            const fill = ok ? "#dcfce7" : "#fee2e2";
+            const stroke = ok ? "#16a34a" : "#ef4444";
+            const color = ok ? "#15803d" : "#b91c1c";
+            g.innerHTML = `
+                <rect x="0" y="0" width="${w}" height="22" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+                <text x="${w / 2}" y="14.5" text-anchor="middle" fill="${color}" font-size="10" font-weight="800">${text}</text>`;
+        }
+
+        // ==========================================
+        // 5. SCENARIO SETUP / RANDOM PICK
+        // ==========================================
+        function pickScenario() {
+            let pool = SCENARIOS.filter(s => s.id !== lastScenarioId);
+            if (pool.length === 0) pool = SCENARIOS;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function applyScenario() {
+            lastScenarioId = sc.id;
+            document.getElementById('city-scene').innerHTML = buildScene(sc);
+            setBubble(sc.bubble.text, false);
+
+            // Numbers tip bar (current number highlighted)
+            const tip = SERVICES.map(s =>
+                s.number === sc.number
+                    ? `<span class="bg-rose-600 text-white px-2 py-0.5 rounded font-black">${s.en} ${s.number}</span>`
+                    : `<span>${s.en} <b>${s.number}</b></span>`
+            ).join(' · ');
+            document.getElementById('numbers-tip').innerHTML =
+                `🇰🇿 Kazakhstan emergency numbers: ${tip} · Unified <b>112</b>`;
+
+            document.getElementById('address-chip').textContent = sc.address;
+            document.getElementById('dial-target').textContent = sc.number;
+            document.getElementById('progress-label').textContent = `${sc.emoji} ${sc.vehicleName} on its way`;
+            document.getElementById('mission-instruction').textContent = sc.mission.en;
+            document.getElementById('mission-kk').textContent = sc.mission.kk;
+
+            // Services cheat-sheet
+            document.getElementById('services-card').innerHTML = SERVICES.map(s => {
+                const active = s.number === sc.number;
+                return `
+                <div class="${active ? 'bg-emerald-50 border-2 border-emerald-400 shadow-sm' : 'bg-white border border-slate-200'} p-2 rounded-xl flex items-center gap-2">
+                    <span class="text-lg">${s.emoji}</span>
+                    <div class="flex-grow">
+                        <div class="font-bold ${active ? 'text-emerald-900' : 'text-slate-800'}">${s.en}</div>
+                        <div class="translation-line ${active ? 'text-emerald-700 font-semibold' : 'text-slate-500'} ${showTranslations ? '' : 'hidden'}">${s.kk}</div>
+                    </div>
+                    <span class="font-display font-black ${active ? 'text-emerald-700' : 'text-slate-500'}">${s.number}</span>
+                </div>`;
+            }).join('');
+
+            applyTranslationVisibility();
+        }
+
+        // ==========================================
+        // 6. SOUNDS (Web Audio)
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq1, freq2, duration = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc1.frequency.value = freq1;
+                osc2.frequency.value = freq2;
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
+                osc1.start(); osc2.start();
+                osc1.stop(audioCtx.currentTime + duration);
+                osc2.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSirenBlip() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(660, now);
+                osc.frequency.setValueAtTime(520, now + 0.18);
+                osc.frequency.setValueAtTime(660, now + 0.36);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.55);
+            } catch (e) {}
+        }
+
+        function playErrorSound() {
+            if (!soundEnabled) return;
+            playTone(220, 190, 0.22);
+        }
+
+        function playArrivalChime() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const start = audioCtx.currentTime + idx * 0.12;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.09, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(start); osc.stop(start + 0.35);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 7. DIALER (STAGE 1)
+        // ==========================================
+        const dtmfMap = {
+            '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+            '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+            '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+            '*': [941, 1209], '0': [941, 1336], '#': [941, 1477]
+        };
+
+        function buildKeypad() {
+            const keys = [
+                ['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+                ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']
+            ];
+            document.getElementById('keypad').innerHTML = keys.map(([d, l]) => `
+                <button onclick="pressDigit('${d}')" class="bg-white hover:bg-sky-50 active:bg-sky-100 border border-slate-200 rounded-2xl py-2.5 shadow-sm transition">
+                    <div class="font-display font-extrabold text-xl text-slate-800">${d}</div>
+                    <div class="text-[9px] text-slate-400 font-bold">${l || '&nbsp;'}</div>
+                </button>`).join('');
+        }
+
+        function pressDigit(digit) {
+            if (dialedNumber.length >= 4) return;
+            dialedNumber += digit;
+            document.getElementById('dialed-display').textContent = dialedNumber;
+            const f = dtmfMap[digit] || [700, 1200];
+            playTone(f[0], f[1]);
+            hideFeedback();
+        }
+
+        function backspaceDial() {
+            dialedNumber = dialedNumber.slice(0, -1);
+            document.getElementById('dialed-display').textContent = dialedNumber;
+            playTone(400, 450, 0.08);
+        }
+
+        function startEmergencyCall() {
+            if (dialedNumber === sc.number) {
+                hideFeedback();
+                playSirenBlip();
+                startDialogueStage();
+                return;
+            }
+            playErrorSound();
+            const other = SERVICES.find(s => s.number === dialedNumber);
+            const mine = SERVICES.find(s => s.number === sc.number);
+            if (dialedNumber === "112") {
+                showFeedback("error", "112 works too!",
+                    `112 is the unified emergency number in Kazakhstan and it works in real life. For this task, please dial the direct number: ${sc.number}.`,
+                    `112 – Қазақстандағы бірыңғай шұғыл нөмір, ол шын мәнінде де жұмыс істейді. Бұл тапсырмада тікелей нөмірді теріңіз: ${sc.number}.`);
+            } else if (other) {
+                showFeedback("error", "Wrong service!",
+                    `${other.number} is the ${other.en}. In this situation you need the ${mine.en} — ${sc.number}.`,
+                    `${other.number} – ${other.kk}. Бұл жағдайда сізге ${mine.kk} керек — ${sc.number}.`);
+            } else {
+                showFeedback("error", "Wrong number!",
+                    `In Kazakhstan: Fire 101, Police 102, Ambulance 103, Gas 104 (unified: 112). Delete the digits and dial ${sc.number}.`,
+                    `Қазақстанда: Өрт сөндіру 101, Полиция 102, Жедел жәрдем 103, Газ қызметі 104 (бірыңғай: 112). Сандарды өшіріп, ${sc.number} теріңіз.`);
+            }
+        }
+
+        // ==========================================
+        // 8. DIALOGUE (STAGE 2)
+        // ==========================================
+        function startDialogueStage() {
+            document.getElementById('screen-dialer').classList.add('hidden');
+            document.getElementById('screen-dialogue').classList.remove('hidden');
+
+            document.getElementById('step-badge').textContent = "2";
+            document.getElementById('stage-label').textContent = "Stage 2 of 3 — Talk to the dispatcher";
+            document.getElementById('mission-instruction').textContent =
+                "Answer the dispatcher's questions in English.";
+            document.getElementById('mission-kk').textContent =
+                "Диспетчердің сұрақтарына ағылшын тілінде жауап беріңіз.";
+            document.getElementById('caller-header-title').textContent = `${sc.number} · ${sc.nameEn}`;
+
+            callSeconds = 1;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                callSeconds++;
+                const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                const s = String(callSeconds % 60).padStart(2, '0');
+                document.getElementById('call-timer').textContent = `${m}:${s} • On the line`;
+            }, 1000);
+
+            currentStep = 0;
+            completedTranscript = [];
+            document.getElementById('chat-messages').innerHTML = "";
+            renderDialogueStep();
+        }
+
+        function renderDialogueStep() {
+            const step = sc.steps[currentStep];
+            document.getElementById('dialogue-step-counter').textContent = `Question ${currentStep + 1}/${sc.steps.length}`;
+
+            appendMessage(sc.dispatcher, step.q.en, step.q.kk, false);
+            completedTranscript.push({ speaker: sc.dispatcher, en: step.q.en, kk: step.q.kk });
+
+            const container = document.getElementById('dialogue-options');
+            container.innerHTML = "";
+            [...step.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 active:scale-[0.99] transition bg-white shadow-sm";
+                btn.innerHTML = `
+                    <div class="font-bold text-xs sm:text-sm text-slate-900">${opt.en}</div>
+                    <div class="translation-line text-[11px] text-slate-500 mt-0.5 ${showTranslations ? '' : 'hidden'}">${opt.kk}</div>`;
+                btn.onclick = () => handleOptionSelect(opt, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleOptionSelect(option, btn) {
+            if (!option.correct) {
+                playErrorSound();
+                btn.classList.remove('border-slate-200', 'hover:border-sky-400');
+                btn.classList.add('border-rose-400', 'bg-rose-50');
+                showFeedback("error", "Try another answer", option.hint.en, option.hint.kk);
+                return;
+            }
+
+            hideFeedback();
+            appendMessage("You (witness)", option.en, option.kk, true);
+            completedTranscript.push({ speaker: "You", en: option.en, kk: option.kk });
+
+            moveVehicle(POS[currentStep], PROG[currentStep]);
+            playSirenBlip();
+
+            document.querySelectorAll('#dialogue-options button').forEach(b => b.disabled = true);
+
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < sc.steps.length) renderDialogueStep();
+                else finishMission();
+            }, 950);
+        }
+
+        function appendMessage(sender, textEn, textKk, isUser) {
+            const chat = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = `chat-bubble flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
+            const bubbleColor = isUser
+                ? 'bg-sky-600 text-white rounded-2xl rounded-br-sm'
+                : 'bg-white text-slate-800 border border-slate-200 rounded-2xl rounded-bl-sm';
+            const sub = isUser ? 'text-sky-100' : 'text-slate-500';
+            wrapper.innerHTML = `
+                <span class="text-[10px] font-bold text-slate-500 mb-0.5 px-1">${sender}</span>
+                <div class="${bubbleColor} px-3.5 py-2.5 max-w-[88%] shadow-sm">
+                    <div class="text-xs sm:text-sm font-semibold leading-snug">${textEn}</div>
+                    <div class="translation-line text-[11px] ${sub} mt-1 ${showTranslations ? '' : 'hidden'}">${textKk}</div>
+                </div>`;
+            chat.appendChild(wrapper);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function moveVehicle(targetX, progressPercent) {
+            const vehicle = document.getElementById('ambulance-group');
+            const wf = document.getElementById('wheel-front');
+            const wb = document.getElementById('wheel-back');
+            vehicle.setAttribute('transform', `translate(${targetX}, 252)`);
+            wf.classList.add('wheel-spinning');
+            wb.classList.add('wheel-spinning');
+            document.getElementById('ambulance-progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-percent').textContent = `${progressPercent}%`;
+            setTimeout(() => {
+                wf.classList.remove('wheel-spinning');
+                wb.classList.remove('wheel-spinning');
+            }, 1350);
+        }
+
+        // ==========================================
+        // 9. FINISH (STAGE 3)
+        // ==========================================
+        function finishMission() {
+            clearInterval(timerInterval);
+            playArrivalChime();
+
+            const badge = document.getElementById('step-badge');
+            badge.textContent = "✓";
+            badge.classList.remove('bg-rose-500');
+            badge.classList.add('bg-emerald-500');
+            document.getElementById('stage-label').textContent = "Stage 3 of 3 — Help has arrived!";
+            document.getElementById('mission-instruction').textContent =
+                "The team is on the scene! Use the model dialogue below for Exercise 6.";
+            document.getElementById('mission-kk').textContent =
+                "Бригада оқиға орнында! 6-жаттығу үшін төмендегі үлгі диалогты пайдаланыңыз.";
+
+            document.getElementById('paramedic-arrival').setAttribute('opacity', '1');
+            setBubble(sc.bubble.ok, true);
+
+            document.getElementById('screen-dialogue').classList.add('hidden');
+            document.getElementById('screen-summary').classList.remove('hidden');
+
+            document.getElementById('summary-emoji').textContent = sc.emoji;
+            document.getElementById('summary-title').textContent = sc.arrival.en;
+            document.getElementById('summary-title-kk').textContent = sc.arrival.kk;
+
+            const box = document.getElementById('summary-transcript');
+            box.innerHTML = "";
+            completedTranscript.forEach(line => {
+                const d = document.createElement('div');
+                d.className = "border-b border-slate-100 pb-1 last:border-none";
+                d.innerHTML = `
+                    <span class="font-bold text-slate-900">${line.speaker}:</span>
+                    <span>${line.en}</span>
+                    <div class="translation-line text-[10.5px] text-slate-500 ${showTranslations ? '' : 'hidden'}">${line.kk}</div>`;
+                box.appendChild(d);
+            });
+            applyTranslationVisibility();
+        }
+
+        // ==========================================
+        // 10. UI HELPERS
+        // ==========================================
+        function showFeedback(type, title, textEn, textKk) {
+            const box = document.getElementById('feedback-box');
+            box.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+            if (type === "error") {
+                box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                document.getElementById('feedback-icon').textContent = "💡";
+            } else {
+                box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                document.getElementById('feedback-icon').textContent = "✅";
+            }
+            document.getElementById('feedback-title').textContent = title;
+            document.getElementById('feedback-text').textContent = textEn;
+            const kk = document.getElementById('feedback-kk');
+            kk.textContent = textKk || "";
+            kk.classList.toggle('hidden', !showTranslations || !textKk);
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        function applyTranslationVisibility() {
+            document.querySelectorAll('.translation-line').forEach(el => {
+                el.classList.toggle('hidden', !showTranslations);
+            });
+        }
+
+        function toggleTranslations() {
+            showTranslations = !showTranslations;
+            const status = document.getElementById('translate-status');
+            status.textContent = showTranslations ? "ON" : "OFF";
+            status.className = showTranslations ? "font-bold text-emerald-700" : "font-bold text-rose-600";
+            applyTranslationVisibility();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? "🔊" : "🔇";
+        }
+
+        function copyDialogueText() {
+            const text = completedTranscript.map(i => `${i.speaker}: ${i.en}`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('copy-btn');
+                btn.textContent = "✅ Copied!";
+                setTimeout(() => { btn.textContent = "📋 Copy"; }, 2000);
+            } catch (err) {}
+            document.body.removeChild(ta);
+        }
+
+        // ==========================================
+        // 11. RESET / START
+        // ==========================================
+        function resetGame() {
+            clearInterval(timerInterval);
+            dialedNumber = "";
+            currentStep = 0;
+            completedTranscript = [];
+            document.getElementById('dialed-display').textContent = "";
+
+            document.getElementById('screen-dialer').classList.remove('hidden');
+            document.getElementById('screen-dialogue').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+
+            const badge = document.getElementById('step-badge');
+            badge.textContent = "1";
+            badge.classList.remove('bg-emerald-500');
+            badge.classList.add('bg-rose-500');
+            document.getElementById('stage-label').textContent = "Stage 1 of 3 — Dial the number";
+            document.getElementById('ambulance-progress-bar').style.width = "0%";
+            document.getElementById('progress-percent').textContent = "0%";
+
+            hideFeedback();
+            sc = pickScenario();
+            applyScenario();
+        }
+
+        buildKeypad();
+        resetGame();
+    </script>
+</body>
+</html>
